@@ -1,0 +1,751 @@
+{
+  "course_title": "Algorithmique : Les Graphes",
+  "chapters": [
+    {
+      "id": "chap_1",
+      "title": "Définitions, terminologie et Types Abstraits de Données (TAD)",
+      "concepts": [
+        {
+          "id": "c_1_1",
+          "title": "Définition formelle d'un graphe et graphe valué",
+          "summary": "Un graphe est une structure mathématique modélisant des objets et leurs relations, notée $G = \\langle S, A \\rangle$ où $S$ est l'ensemble fini des sommets et $A$ l'ensemble des liaisons entre sommets. Le nombre de sommets $n = |S|$ est appelé l'**ordre du graphe**. Lorsqu'un poids ou un coût numérique est associé à chaque liaison, on parle de **graphe valué** (ou pondéré), noté $G = \\langle S, A, C \\rangle$ où $C : A \\to \\mathbb{R}$ est la fonction de coût.",
+          "key_points": [
+            "Notation standard : $G = \\langle S, A \\rangle$ avec $S$ ensemble des sommets et $A$ ensemble des liaisons.",
+            "L'ordre du graphe correspond au cardinal de l'ensemble des sommets : $n = |S|$.",
+            "Graphe valué (pondéré) : $G = \\langle S, A, C \\rangle$ muni d'une fonction de coût $C : A \\to \\mathbb{R}$ (les coûts peuvent être positifs, nuls ou négatifs)."
+          ],
+          "exam_traps": [
+            "Confondre l'ordre du graphe ($n = |S|$, nombre de sommets) avec sa taille ($m = |A|$, nombre de liaisons).",
+            "Penser que les coûts d'un graphe valué sont toujours des entiers positifs : la définition stipule $C : A \\to \\mathbb{R}$, incluant les réels négatifs ou nuls."
+          ]
+        },
+        {
+          "id": "c_1_2",
+          "title": "Graphes non orientés : arêtes, voisinage et degrés",
+          "summary": "Dans un graphe non orienté, une liaison est une **arête** notée $\\{x, y\\}$ ou $x - y$, où $x$ et $y$ sont les extrémités de l'arête et sont dits **voisins** (ou adjacents). Une **boucle** est une arête reliant un sommet à lui-même ($\\{x, x\\}$). Deux arêtes partageant une extrémité commune sont dites adjacentes. L'ensemble des voisins de $x$ est noté $\\Gamma(x)$ et l'ensemble des arêtes incidentes à $x$ est noté $\\omega(x)$. Le **degré** d'un sommet $x$, noté $d^\\circ(x)$, mesure le nombre d'extrémités d'arêtes incidentes à $x$.",
+          "key_points": [
+            "Arête non ordonnée : $\\{x, y\\} = \\{y, x\\}$, notée aussi $x - y$.",
+            "$\\Gamma(x)$ : ensemble des voisins de $x$ ; $\\omega(x)$ : ensemble des arêtes incidentes à $x$.",
+            "Sans boucle, $d^\\circ(x) = |\\omega(x)|$. Si les boucles sont autorisées, chaque boucle incidente à $x$ compte **double** ($+2$) dans le calcul de $d^\\circ(x)$."
+          ],
+          "exam_traps": [
+            "Oublier qu'une boucle compte pour $2$ dans le degré $d^\\circ(x)$ d'un sommet en non orienté (alors que $|\\omega(x)|$ ne compte l'arête qu'une fois).",
+            "Confondre sommets adjacents (reliés par une arête) et arêtes adjacentes (ayant une extrémité commune)."
+          ]
+        },
+        {
+          "id": "c_1_3",
+          "title": "Graphes orientés : arcs, voisinage et demi-degrés",
+          "summary": "Dans un graphe orienté, une liaison est un **arc** ordonné noté $(x, y)$ ou $x \\to y$. Le sommet $x$ est l'**extrémité initiale** (et un **prédécesseur** de $y$), tandis que $y$ est l'**extrémité terminale** ou finale (et un **successeur** de $x$, adjacent à $x$). On distingue les successeurs $\\Gamma(x)$ (ou $\\Gamma^+(x)$) et les prédécesseurs $\\Gamma^{-1}(x)$, ainsi que les arcs incidents sortants $\\omega^+(x)$ et entrants $\\omega^-(x)$.",
+          "key_points": [
+            "Arc orienté : $(x, y) \\neq (y, x)$ pour $x \\neq y$, noté $x \\to y$.",
+            "Demi-degré extérieur (sortant) : $d^{\\circ+}(x) = |\\omega^+(x)|$ ; demi-degré intérieur (entrant) : $d^{\\circ-}(x) = |\\omega^-(x)|$.",
+            "Degré total d'un sommet : $d^\\circ(x) = d^{\\circ-}(x) + d^{\\circ+}(x) = |\\omega(x)|$ avec $\\omega(x) = \\omega^-(x) \\cup \\omega^+(x)$."
+          ],
+          "exam_traps": [
+            "Inverser prédécesseur et successeur pour un arc $(x, y)$ : $x$ est le prédécesseur de $y$, et $y$ est le successeur de $x$.",
+            "Oublier qu'une boucle $(x, x)$ est à la fois un arc sortant et un arc entrant pour $x$ : elle ajoute $+1$ à $d^{\\circ+}(x)$ et $+1$ à $d^{\\circ-}(x)$, donc $+2$ à $d^\\circ(x)$."
+          ]
+        },
+        {
+          "id": "c_1_4",
+          "title": "Propriétés particulières, liaisons multiples et sous-structures",
+          "summary": "Les graphes se classent selon la multiplicité de leurs liaisons et leur densité. Un sommet de degré nul ($d^\\circ(x) = 0$) est **isolé**. Un graphe est **complet** si pour toute paire/tout couple de sommets distincts, il existe une liaison entre eux. On distingue aussi deux extractions fondamentales d'un graphe $G = \\langle S, A \\rangle$ : le **sous-graphe** (restriction sur les sommets $S' \\subseteq S$) et le **graphe partiel** (restriction sur les liaisons $A' \\subseteq A$).",
+          "key_points": [
+            "Graphe simple : graphe non orienté sans boucle ni arête multiple ; sinon, c'est un **multigraphe** (où $A$ est une famille autorisant la redondance).",
+            "Cas orienté : un **$p$-graphe** possède au plus $p$ arcs de mêmes extrémités et de même sens ; un **$1$-graphe** est un graphe orienté sans arcs multiples (boucles possibles).",
+            "Sous-graphe engendré par $S' \\subseteq S$ : sommets $S'$ et toutes les liaisons de $A$ ayant leurs **deux** extrémités dans $S'$.",
+            "Graphe partiel engendré par $A' \\subseteq A$ : conserve **tous** les sommets $S$ et ne garde que les liaisons $A'$ ($\\langle S, A' \\rangle$)."
+          ],
+          "exam_traps": [
+            "Confondre sous-graphe (on retire des sommets et les arêtes incidentes) et graphe partiel (on garde tous les sommets et on retire uniquement des arêtes/arcs).",
+            "Croire qu'un $1$-graphe interdit les boucles : la définition d'un $p$-graphe limite le nombre d'arcs ayant des extrémités identiques ($\\le 1$ pour $p=1$), ce qui n'interdit pas une boucle $(x, x)$ unique."
+          ]
+        },
+        {
+          "id": "c_1_5",
+          "title": "Chemins, chaînes, cycles, circuits et connexité",
+          "summary": "Un **chemin** (en orienté) ou une **chaîne** (en non orienté) de longueur $k$ de $s_0$ vers $s_k$ ($s_0 \\hookrightarrow s_k$) est une suite de sommets $(s_0, s_1, \\dots, s_k)$ telle que chaque paire consécutive forme une liaison de $A$. Un graphe non orienté est **connexe** s'il existe une chaîne entre toute paire de sommets distincts. Un graphe orienté est **fortement connexe** s'il existe un chemin de $x$ vers $y$ **et** de $y$ vers $x$ pour tout couple $(x, y)$.",
+          "key_points": [
+            "Longueur d'un chemin/chaîne $(s_0, s_1, \\dots, s_k)$ : égale à $k$ (nombre d'arcs ou d'arêtes, soit nombre de sommets moins $1$).",
+            "Chemin/chaîne **élémentaire** : ne passe pas plusieurs fois par le même sommet.",
+            "**Circuit** (orienté) / **Cycle** (non orienté) : chemin/chaîne fermé ($s_0 = s_k$) dont tous les arcs/arêtes sont distincts.",
+            "Composante connexe (resp. fortement connexe) : sous-graphe connexe (resp. fortement connexe) **maximal** au sens de l'inclusion."
+          ],
+          "exam_traps": [
+            "Compter le nombre de sommets au lieu du nombre d'arêtes/arcs pour la longueur d'une chaîne ou d'un chemin.",
+            "Confondre la terminologie orientée (chemin, circuit, fortement connexe) et non orientée (chaîne, cycle, connexe).",
+            "Oublier le caractère **maximal** dans la définition d'une composante connexe : un sous-graphe connexe quelconque n'est pas forcément une composante connexe s'il est strictement inclus dans un plus grand sous-graphe connexe."
+          ]
+        },
+        {
+          "id": "c_1_6",
+          "title": "Numérotation des sommets et Types Abstraits de Données (TAD)",
+          "summary": "Pour manipuler algorithmiquement un graphe, les sommets sont numérotés de $1$ à $N$ (ou de $0$ à $N-1$). Le TAD `sommet` assure la bijection entre un sommet abstrait et son numéro entier (`som` et `n°`). Le TAD `graphe` (décliné en version orientée et non orientée) spécifie les signatures des opérations fondamentales : constructeurs, observateurs, destructeurs, itérateurs d'extension et opérations de valuation.",
+          "key_points": [
+            "TAD `sommet` : `som : entier -> sommet` et `n° : sommet -> entier`.",
+            "Constructeurs et destructeurs : `graphevide`, `ajouterlesommet`, `ajouterlarc` (ou `ajouterlarête`), `retirerlesommet`, `retirerlarc` (ou `retirerlarête`).",
+            "Observateurs et accès aux voisins : `estunsommetde`, `estunarcde` (ou `estunearêtede`), `nbsommets`, `nbarcs` (ou `nbarêtes`), `d°+`, `ièmesucc`, `d°-`, `ièmepred` (en orienté) vs `d°`, `ièmevoisin` (en non orienté).",
+            "Extensions et valuation : `premiersucc`/`succsuivant` (ou `premiervoisin`/`voisinsuivant`), `coût` et `ajouterlarc de coût`."
+          ],
+          "exam_traps": [
+            "Utiliser `d°+` ou `ièmesucc` dans la spécification stricte d'un graphe non orienté au lieu de `d°` et `ièmevoisin` (bien que l'abus de langage soit fréquent en algorithme).",
+            "Oublier que les opérations de modification du TAD fonctionnel prennent un `graphe` en entrée et retournent un `graphe` en sortie (ex: `ajouterlarc : sommet x sommet x graphe -> graphe`)."
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_1_1",
+          "concept_id": "c_1_1",
+          "difficulty": "facile",
+          "question": "Soit un graphe $G = \\langle S, A, C \\rangle$ tel que $S = \\{1, 2, 3, 4, 5\\}$ et $A = \\{(1,2), (2,3), (3,1)\\}$. Quel est l'ordre de ce graphe et que représente $C$ ?",
+          "hint": "L'ordre dépend uniquement de l'ensemble $S$, tandis que $C$ définit la pondération sur $A$.",
+          "answer": "L'ordre du graphe est $n = |S| = 5$. Le symbole $C$ représente la **fonction de coût** (ou de valuation/pondération) définie de $A$ vers $\\mathbb{R}$ ($C : A \\to \\mathbb{R}$), associant une valeur réelle à chaque liaison.",
+          "error_explanation": "Une erreur fréquente consiste à répondre $3$ (le nombre d'arcs) ou $8$ ($|S| + |A|$) pour l'ordre du graphe. L'ordre est exclusivement le cardinal de l'ensemble des sommets $S$."
+        },
+        {
+          "id": "q_1_2",
+          "concept_id": "c_1_1",
+          "difficulty": "moyen",
+          "question": "Peut-on modéliser un réseau routier comportant des péages (coût positif) et des subventions ou gains énergétiques (coût négatif ou nul) à l'aide d'un graphe valué selon la définition du cours ? Justifiez formellement.",
+          "hint": "Vérifiez l'ensemble d'arrivée de la fonction de coût $C$ dans la définition $G = \\langle S, A, C \\rangle$.",
+          "answer": "Oui, tout à fait. Par définition, un graphe valué est un triplet $G = \\langle S, A, C \\rangle$ où $C : A \\to \\mathbb{R}$. L'ensemble d'arrivée étant $\\mathbb{R}$ (l'ensemble des nombres réels), les valuations peuvent être positives, nulles ou strictement négatives.",
+          "error_explanation": "Certains étudiants pensent à tort que les poids d'un graphe doivent appartenir à $\\mathbb{R}^+$ à cause de contraintes spécifiques à certains algorithmes (comme Dijkstra). La structure de graphe valué en elle-même autorise tout réel."
+        },
+        {
+          "id": "q_1_3",
+          "concept_id": "c_1_1",
+          "difficulty": "difficile",
+          "question": "Pourquoi est-il indispensable d'associer une table de correspondance externe lorsque l'on modélise des villes (ex: Strasbourg, Paris, Lyon) par un graphe $G = \\langle S, A \\rangle$ en algorithmique ?",
+          "hint": "Pensez à la contrainte imposée sur la nature des éléments de $S$ pour pouvoir exécuter des algorithmes de parcours ou utiliser des structures de données classiques.",
+          "answer": "En algorithmique des graphes, les sommets doivent obligatoirement être numérotés (de $1$ à $n$ ou de $0$ à $n-1$) afin de servir d'indices dans des vecteurs de marquage ou des matrices. On ajoute donc une table de correspondance (bijection) qui associe chaque entité métier (nom de ville) à son numéro entier dans $S$.",
+          "error_explanation": "Oublier cette étape d'abstraction conduit à écrire des algorithmes directement indexés par des chaînes de caractères, ce qui ne correspond pas au modèle formel vu en cours où $S = \\{1, \\dots, n\\}$."
+        },
+        {
+          "id": "q_1_4",
+          "concept_id": "c_1_2",
+          "difficulty": "facile",
+          "question": "Dans un graphe non orienté $G$, que désignent les notations $\\Gamma(x)$ et $\\omega(x)$ pour un sommet $x$ ?",
+          "hint": "L'une porte sur des éléments de $S$, l'autre sur des éléments de $A$.",
+          "answer": "$\\Gamma(x)$ désigne l'ensemble des **sommets voisins** (adjacents) de $x$, tandis que $\\omega(x)$ désigne l'ensemble des **arêtes incidentes** à $x$ (c'est-à-dire les arêtes dont $x$ est une extrémité).",
+          "error_explanation": "La confusion entre $\\Gamma(x)$ (ensemble de sommets) et $\\omega(x)$ (ensemble d'arêtes) est classique. Retenez que $\\Gamma$ renvoie des voisins et $\\omega$ des liaisons incidentes."
+        },
+        {
+          "id": "q_1_5",
+          "concept_id": "c_1_2",
+          "difficulty": "moyen",
+          "question": "Soit un graphe non orienté possédant un sommet $x$ relié à $y$, relié à $z$, et muni d'une boucle $\\{x, x\\}$. Calculez $|\\omega(x)|$ et $d^\\circ(x)$.",
+          "hint": "Comptez d'abord le nombre d'arêtes distinctes touchant $x$, puis appliquez la règle particulière des boucles pour le degré.",
+          "answer": "Les arêtes incidentes à $x$ sont $\\omega(x) = \\{\\{x, y\\}, \\{x, z\\}, \\{x, x\\}\\}$, donc $|\\omega(x)| = 3$. En revanche, dans un graphe non orienté autorisant les boucles, une boucle compte **double** dans le calcul du degré : $d^\\circ(x) = 1 + 1 + 2 = 4$.",
+          "error_explanation": "Appliquer aveuglément la formule $d^\\circ(x) = |\\omega(x)|$ donne $3$, ce qui est faux en présence d'une boucle. Cette formule n'est valide que dans les graphes sans boucle."
+        },
+        {
+          "id": "q_1_6",
+          "concept_id": "c_1_2",
+          "difficulty": "difficile",
+          "question": "Vrai ou Faux : Dans tout graphe non orienté $G = \\langle S, A \\rangle$ (même avec boucles et arêtes multiples), la somme des degrés de tous les sommets est toujours un nombre pair. Justifiez.",
+          "hint": "Chaque arête (qu'elle relie deux sommets distincts ou forme une boucle) apporte exactement la même contribution à la somme totale des degrés.",
+          "answer": "**Vrai** (lemme des poignées de main). Chaque arête non boucle $\\{x, y\\}$ ajoute $+1$ à $d^\\circ(x)$ et $+1$ à $d^\\circ(y)$, soit $+2$ à la somme totale. Chaque boucle $\\{x, x\\}$ ajoute également $+2$ à $d^\\circ(x)$. Ainsi, $\\sum_{x \\in S} d^\\circ(x) = 2|A|$, qui est toujours pair.",
+          "error_explanation": "Certains doutent à cause des boucles, pensant qu'une boucle n'ajoute que $+1$. C'est précisément parce qu'une boucle compte double ($+2$) que l'égalité $\\sum_{x \\in S} d^\\circ(x) = 2|A|$ reste universellement vraie."
+        },
+        {
+          "id": "q_1_7",
+          "concept_id": "c_1_3",
+          "difficulty": "facile",
+          "question": "Dans un graphe orienté, soit l'arc $u \\to v$ (avec $u \\neq v$). Qui est l'extrémité initiale, qui est le successeur et dans quel ensemble d'arcs incidents ($\\omega^+$ ou $\\omega^-$) se trouve cet arc pour le sommet $v$ ?",
+          "hint": "Suivez le sens de la flèche de $u$ vers $v$ : l'arc sort de $u$ et entre dans $v$.",
+          "answer": "$u$ est l'**extrémité initiale** (et prédécesseur de $v$), $v$ est l'**extrémité terminale** (et **successeur** de $u$). Pour le sommet $v$, l'arc arrive vers l'intérieur, il appartient donc à $\\omega^-(v)$.",
+          "error_explanation": "On confond souvent $\\omega^+(v)$ et $\\omega^-(v)$. Le signe $+$ désigne les arcs sortants (extrémité initiale = $v$), et le signe $-$ désigne les arcs entrants (extrémité terminale = $v$)."
+        },
+        {
+          "id": "q_1_8",
+          "concept_id": "c_1_3",
+          "difficulty": "moyen",
+          "question": "Soit le graphe orienté $G_2$ défini par $S = \\{1, 2, 3, 4\\}$ et $A = \\{(1,2), (1,3), (3,2), (4,2), (3,4)\\}$. Déterminez $\\Gamma(3)$, $\\Gamma^{-1}(2)$, $d^{\\circ+}(3)$, $d^{\\circ-}(2)$ et $d^\\circ(3)$.",
+          "hint": "Listez les arcs partant de $3$ pour ses successeurs, et les arcs arrivant en $2$ pour ses prédécesseurs.",
+          "answer": "- Successeurs de $3$ : $\\Gamma(3) = \\{2, 4\\}$, donc $d^{\\circ+}(3) = 2$.\n- Prédécesseurs de $2$ : $\\Gamma^{-1}(2) = \\{1, 3, 4\\}$, donc $d^{\\circ-}(2) = 3$.\n- Pour le degré total de $3$ : $3$ a un arc entrant $(1, 3)$ ($d^{\\circ-}(3) = 1$) et deux arcs sortants ($d^{\\circ+}(3) = 2$), d'où $d^\\circ(3) = 1 + 2 = 3$.",
+          "error_explanation": "Oublier d'additionner le demi-degré intérieur et le demi-degré extérieur pour calculer $d^\\circ(3)$."
+        },
+        {
+          "id": "q_1_9",
+          "concept_id": "c_1_3",
+          "difficulty": "difficile",
+          "question": "Un graphe orienté possède un sommet $x$ tel que $\\omega^+(x) = \\{(x, y), (x, x)\\}$ et $\\omega^-(x) = \\{(z, x), (x, x)\\}$. Que valent $d^{\\circ+}(x)$, $d^{\\circ-}(x)$, $|\\omega(x)|$ et $d^\\circ(x)$ ?",
+          "hint": "Attention à la définition ensembliste $\\omega(x) = \\omega^-(x) \\cup \\omega^+(x)$ face à la somme arithmétique $d^{\\circ-}(x) + d^{\\circ+}(x)$ en présence d'une boucle.",
+          "answer": "- $d^{\\circ+}(x) = |\\omega^+(x)| = 2$\n- $d^{\\circ-}(x) = |\\omega^-(x)| = 2$\n- $\\omega(x) = \\omega^-(x) \\cup \\omega^+(x) = \\{(x, y), (z, x), (x, x)\\}$, donc $|\\omega(x)| = 3$\n- $d^\\circ(x) = d^{\\circ-}(x) + d^{\\circ+}(x) = 2 + 2 = 4$.",
+          "error_explanation": "En présence d'une boucle $(x, x)$, l'intersection $\\omega^-(x) \\cap \\omega^+(x)$ n'est pas vide (elle contient la boucle). Ainsi, $d^\\circ(x) = d^{\\circ-}(x) + d^{\\circ+}(x) = 4$ est strictement supérieur à $|\\omega(x)| = 3$."
+        },
+        {
+          "id": "q_1_10",
+          "concept_id": "c_1_4",
+          "difficulty": "facile",
+          "question": "Quelle est la différence fondamentale entre un **sous-graphe** et un **graphe partiel** d'un graphe $G = \\langle S, A \\rangle$ ?",
+          "hint": "Regardez quel ensemble ($S$ ou $A$) est restreint en premier dans chacune des deux définitions.",
+          "answer": "- Un **sous-graphe** engendré par $S' \\subseteq S$ restreint l'ensemble des sommets à $S'$ et conserve toutes les liaisons de $A$ ayant leurs **deux** extrémités dans $S'$.\n- Un **graphe partiel** engendré par $A' \\subseteq A$ conserve **tous** les sommets $S$ et restreint uniquement l'ensemble des liaisons à $A'$ ($\\langle S, A' \\rangle$).",
+          "error_explanation": "Inverser les deux termes est une erreur classique. Moyen mnémotechnique : un graphe **partiel** a une partie des arêtes (tous les sommets), un **sous**-graphe a un sous-ensemble de sommets."
+        },
+        {
+          "id": "q_1_11",
+          "concept_id": "c_1_4",
+          "difficulty": "moyen",
+          "question": "Soit $G = \\langle S, A \\rangle$ non orienté avec $S = \\{1, 2, 3, 4\\}$ et $A = \\{\\{1,2\\}, \\{1,3\\}, \\{2,3\\}, \\{2,4\\}, \\{3,4\\}\\}$. Donnez l'ensemble des arêtes du sous-graphe $G'$ engendré par $S' = \\{1, 2, 4\\}$.",
+          "hint": "Ne gardez dans $A$ que les arêtes dont les deux extrémités appartiennent simultanément à $\\{1, 2, 4\\}$.",
+          "answer": "Le sous-graphe $G'$ a pour sommets $S' = \\{1, 2, 4\\}$ et pour ensemble d'arêtes $A_{S'} = \\{\\{1, 2\\}, \\{2, 4\\}\\}$. Toutes les arêtes incidentes au sommet $3$ ($\\{1,3\\}, \\{2,3\\}, \\{3,4\\}$) sont supprimées car $3 \\notin S'$.",
+          "error_explanation": "Oublier de retirer l'arête $\\{1, 3\\}$ ou croire qu'il faut ajouter l'arête $\\{1, 4\\}$ (qui n'existe pas dans $G$) pour rendre $G'$ complet."
+        },
+        {
+          "id": "q_1_12",
+          "concept_id": "c_1_4",
+          "difficulty": "difficile",
+          "question": "Distinguez précisément un **graphe simple**, un **multigraphe**, un **$1$-graphe** et un **$p$-graphe**. Un graphe orienté possédant une unique boucle $(2, 2)$ et au plus un arc entre deux sommets distincts est-il un $1$-graphe ?",
+          "hint": "Revenez à la définition exacte d'un $p$-graphe dans le cas orienté : « il ne peut y avoir plus de $p$ arcs d'extrémités identiques ».",
+          "answer": "- **Graphe simple** : graphe non orienté sans boucles ni arêtes multiples.\n- **Multigraphe** : graphe non orienté autorisant boucles et/ou arêtes multiples ($A$ est une famille).\n- **$p$-graphe** : graphe orienté comportant au plus $p$ arcs ayant mêmes extrémités (même origine et même destination).\n- **$1$-graphe** : $p$-graphe avec $p = 1$, donc sans arcs multiples.\nOui, un graphe orienté avec une unique boucle $(2, 2)$ et sans arcs parallèles est bien un **$1$-graphe**, car il y a au plus $1$ arc d'extrémités $(2, 2)$.",
+          "error_explanation": "Appliquer la contrainte « sans boucle » du graphe simple non orienté au $1$-graphe orienté. Un $1$-graphe interdit les arcs multiples, pas les boucles uniques."
+        },
+        {
+          "id": "q_1_13",
+          "concept_id": "c_1_5",
+          "difficulty": "facile",
+          "question": "Quelle différence y a-t-il entre une **chaîne** et un **chemin**, et entre un **cycle** et un **circuit** ?",
+          "hint": "Cette distinction dépend uniquement de l'orientation ou non du graphe.",
+          "answer": "- **Chaîne** et **cycle** s'appliquent aux **graphes non orientés** (suites d'arêtes).\n- **Chemin** et **circuit** s'appliquent aux **graphes orientés** (suites d'arcs respectant le sens des flèches).\nDans les deux cas, un cycle (resp. circuit) est une chaîne (resp. chemin) fermé(e) dont toutes les arêtes (resp. arcs) sont distinctes.",
+          "error_explanation": "Parler de « cycle » dans un graphe orienté ou de « chemin » dans un graphe non orienté constitue une imprécision terminologique sanctionnée en examen."
+        },
+        {
+          "id": "q_1_14",
+          "concept_id": "c_1_5",
+          "difficulty": "moyen",
+          "question": "Considérons la suite de sommets $(1, 3, 2, 3, 4)$ dans un graphe non orienté possédant toutes les arêtes correspondantes. Quelle est la longueur de cette chaîne ? Est-elle élémentaire ? Est-ce un cycle ?",
+          "hint": "Vérifiez le nombre d'arêtes parcourues, la répétition éventuelle de sommets et l'égalité entre le sommet de départ et d'arrivée.",
+          "answer": "- **Longueur** : $4$ (il y a $4$ arêtes : $\\{1,3\\}, \\{3,2\\}, \\{2,3\\}, \\{3,4\\}$).\n- **Élémentaire** : **Non**, car le sommet $3$ apparaît deux fois.\n- **Cycle** : **Non**, car les extrémités ne coïncident pas ($1 \\neq 4$) et l'arête $\\{2,3\\}$ est empruntée deux fois.",
+          "error_explanation": "Dire que la longueur est $5$ (nombre de sommets au lieu du nombre d'arêtes) ou confondre chaîne élémentaire (pas de répétition de sommet) et chaîne simple (pas de répétition d'arête)."
+        },
+        {
+          "id": "q_1_15",
+          "concept_id": "c_1_5",
+          "difficulty": "difficile",
+          "question": "Soit le graphe orienté $G = \\langle \\{1, 2, 3\\}, \\{(1, 2), (2, 3), (1, 3)\\} \\rangle$. Ce graphe est-il fortement connexe ? Quelles sont ses composantes fortement connexes ?",
+          "hint": "Pour être fortement connexe, il doit exister un chemin aller **et** un chemin retour entre toute paire de sommets distincts (ex: entre $1$ et $3$).",
+          "answer": "**Non**, $G$ n'est pas fortement connexe : par exemple, il n'existe aucun chemin partant de $3$ vers $1$ (ni vers $2$) puisque $d^{\\circ+}(3) = 0$.\nSes **composantes fortement connexes** sont les trois sous-graphes réduits chacun à un sommet isolé : $\\langle \\{1\\}, \\emptyset \\rangle$, $\\langle \\{2\\}, \\emptyset \\rangle$ et $\\langle \\{3\\}, \\emptyset \\rangle$.",
+          "error_explanation": "Confondre la connexité du graphe non orienté sous-jacent (ici un triangle, qui serait connexe) avec la **forte connexité** qui exige un circuit ou des chemins réciproques entre chaque couple de sommets."
+        },
+        {
+          "id": "q_1_16",
+          "concept_id": "c_1_6",
+          "difficulty": "facile",
+          "question": "Dans le TAD des graphes, quelles sont les deux opérations permettant de passer d'un sommet à son numéro entier et inversement ?",
+          "hint": "Consultez le type abstrait `sommet` qui utilise le type `entier`.",
+          "answer": "Les deux opérations du TAD `sommet` sont :\n- `som : entier -> sommet` (retourne le sommet correspondant à un numéro donné)\n- `n° : sommet -> entier` (retourne le numéro entier associé à un sommet).",
+          "error_explanation": "Confondre les signatures d'entrée et de sortie des deux fonctions (`som` prend un entier et renvoie un sommet, `n°` fait l'inverse)."
+        },
+        {
+          "id": "q_1_17",
+          "concept_id": "c_1_6",
+          "difficulty": "moyen",
+          "question": "Donnez la signature complète (types des arguments et type de retour) des opérations `ièmesucc`, `estunarcde` et `ajouterlarc de coût` dans le TAD des graphes orientés.",
+          "hint": "Attention à l'ordre des paramètres : pour `ièmesucc`, l'indice entier précède le sommet et le graphe.",
+          "answer": "- `ièmesucc : entier x sommet x graphe -> sommet`\n- `estunarcde : sommet x sommet x graphe -> booléen`\n- `ajouterlarc de coût : sommet x sommet x réel x graphe -> graphe`",
+          "error_explanation": "Oublier le paramètre `graphe` en entrée ou inverser l'ordre des paramètres de `ièmesucc` (le rang `entier` est le premier argument) ou de `ajouterlarc de coût` (le `réel` est placé avant le `graphe`)."
+        },
+        {
+          "id": "q_1_18",
+          "concept_id": "c_1_6",
+          "difficulty": "difficile",
+          "question": "Quelles opérations du TAD `graphe` changent de nom et de sémantique lorsque l'on passe d'un graphe orienté à un graphe non orienté ?",
+          "hint": "Pensez à la disparition de la distinction entre arcs entrants et sortants, et entre prédécesseurs et successeurs.",
+          "answer": "En passant au non orienté :\n- `ajouterlarc`, `retirerlarc`, `estunarcde`, `nbarcs` deviennent `ajouterlarête`, `retirerlarête`, `estunearêtede`, `nbarêtes`.\n- Les deux demi-degrés `d°+` et `d°-` fusionnent en une seule opération `d° : sommet x graphe -> entier`.\n- Les accès `ièmesucc` et `ièmepred` fusionnent en `ièmevoisin : entier x sommet x graphe -> sommet` (de même, les extensions `premiersucc`/`succsuivant` deviennent `premiervoisin`/`voisinsuivant`).",
+          "error_explanation": "Conserver `d°+` et `d°-` dans le TAD non orienté alors que les arêtes n'ont pas de sens de parcours."
+        }
+      ]
+    },
+    {
+      "id": "chap_2",
+      "title": "Représentations et implémentations des graphes",
+      "concepts": [
+        {
+          "id": "c_2_1",
+          "title": "Représentation sagittale, matrice d'adjacence et matrice de coûts",
+          "summary": "Outre la **représentation sagittale** (dessin graphique non unique des sommets et flèches/traits), un graphe d'ordre $n$ peut être représenté par une **matrice d'adjacence** carrée $M$ de taille $n \\times n$. Chaque case $M[x, y]$ indique la présence d'une liaison de $x$ vers $y$ (booléen `Vrai`/`Faux` pour un graphe simple ou $1$-graphe, entier indiquant le nombre de liaisons pour un multigraphe ou $p$-graphe). Pour un graphe valué, on utilise une **matrice de coûts** $C$ de réels où l'absence de liaison est codée par une valeur sentinelle (souvent $+\\infty$).",
+          "key_points": [
+            "Graphe non orienté $\\implies$ la matrice d'adjacence (et de coûts) est **symétrique** ($M[x, y] = M[y, x]$).",
+            "Graphe simple / $1$-graphe : matrice de booléens ; multigraphe / $p$-graphe : matrice d'entiers ($0$ = absence de liaison).",
+            "Matrice de coûts : matrice de réels avec convention sentinelle pour l'absence de liaison (ex: $+\\infty$ pour les plus courts chemins).",
+            "L'accès et la modification d'une liaison $(x, y)$ se font en temps constant $\\Theta(1)$."
+          ],
+          "exam_traps": [
+            "Croire que la représentation sagittale d'un graphe est unique : un même graphe admet une infinité de dessins différents selon le placement des sommets.",
+            "Oublier que dans une matrice de coûts pour plus courts chemins, l'absence d'arc doit être codée par $+\\infty$ et non par $0$ (car $0$ peut être un vrai coût d'arc, comme l'arc $(4, 2)$ de coût $0$ dans l'exemple du cours)."
+          ]
+        },
+        {
+          "id": "c_2_2",
+          "title": "Représentation et implémentation par listes d'adjacence",
+          "summary": "La représentation par **listes d'adjacence** associe à chaque sommet $x$ la liste dynamique de ses successeurs (ou voisins en non orienté). Deux implémentations existent selon la structure de l'ensemble des sommets : avec une **liste statique de sommets** (tableau indexé de $1$ à $n$), les maillons contiennent directement les numéros des successeurs ; avec une **liste dynamique de sommets** (liste chaînée), chaque maillon d'adjacence contient un pointeur vers le sommet adjacent.",
+          "key_points": [
+            "Place mémoire occupée minimale : proportionnelle à $n + m$ (ordre + nombre de liaisons).",
+            "Graphe non orienté : chaque arête $\\{x, y\\}$ apparaît **deux fois** ($y$ dans la liste de $x$, et $x$ dans la liste de $y$), sauf convention particulière.",
+            "Graphe valué : chaque maillon de la liste d'adjacence stocke en plus le coût de l'arc/arête.",
+            "Cas des prédécesseurs : avec uniquement les listes de successeurs, retrouver les prédécesseurs d'un sommet exige un parcours complet en $\\Theta(n + m)$ ; on ajoute des listes de prédécesseurs si cette opération est fréquente."
+          ],
+          "exam_traps": [
+            "Oublier que si la liste des sommets est **dynamique** (chaînée) et non statique (tableau), atteindre un sommet $x$ donné coûte déjà une recherche linéaire en $O(n)$ avant même de parcourir ses successeurs.",
+            "Oublier la duplication des arêtes dans un graphe non orienté : la somme des longueurs des listes d'adjacence vaut $2m$ (et non $m$)."
+          ]
+        },
+        {
+          "id": "c_2_3",
+          "title": "Comparaison des implémentations et analyse de complexité",
+          "summary": "Le choix entre matrice d'adjacence et listes d'adjacence repose sur un compromis espace-temps lié à la **densité** du graphe ($m$ comparé à $n^2$). La matrice occupe toujours $\\Theta(n^2)$ en mémoire et offre un test d'adjacence en $\\Theta(1)$, mais impose de parcourir toute une ligne ($\\Theta(n)$) pour lister les successeurs d'un sommet. Les listes d'adjacence n'occupent que $\\Theta(n + m)$ en mémoire et parcourent les successeurs en $\\Theta(d^{\\circ+}(x))$, mais testent l'existence d'un arc $(x, y)$ en $O(d^{\\circ+}(x))$.",
+          "key_points": [
+            "Espace mémoire : $\\Theta(n^2)$ pour la matrice vs $\\Theta(n + m)$ pour les listes d'adjacence.",
+            "Existence de l'arc $(x, y)$ : $\\Theta(1)$ (matrice) vs $O(d^{\\circ+}(x))$ (listes d'adjacence).",
+            "Calcul de $d^{\\circ+}(x)$ ou parcours des successeurs de $x$ : $\\Theta(n)$ (matrice) vs $\\Theta(d^{\\circ+}(x))$ (listes d'adjacence).",
+            "Parcours complet du graphe : $\\Theta(n^2)$ (matrice) vs $\\Theta(n + m)$ (listes d'adjacence)."
+          ],
+          "exam_traps": [
+            "Affirmer que la matrice d'adjacence est toujours plus rapide que les listes d'adjacence : pour un graphe peu dense ($m \\ll n^2$), un parcours complet en matrice coûte $\\Theta(n^2)$ contre $\\Theta(n + m)$ en listes.",
+            "Confondre la complexité du test d'existence d'un arc $(x, y)$ en listes d'adjacence ($O(d^{\\circ+}(x))$, soit $O(n)$ au pire) avec $\\Theta(1)$."
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_2_1",
+          "concept_id": "c_2_1",
+          "difficulty": "facile",
+          "question": "Quelle propriété structurelle particulière possède toujours la matrice d'adjacence d'un graphe non orienté ?",
+          "hint": "Si $x$ est relié à $y$, alors $y$ est également relié à $x$.",
+          "answer": "La matrice d'adjacence d'un graphe non orienté est toujours **symétrique** par rapport à sa diagonale principale : pour tous sommets $x, y$, $M[x, y] = M[y, x]$.",
+          "error_explanation": "Dire que la diagonale est toujours remplie de `Faux` : c'est vrai uniquement si le graphe non orienté est sans boucle."
+        },
+        {
+          "id": "q_2_2",
+          "concept_id": "c_2_1",
+          "difficulty": "moyen",
+          "question": "Construisez la matrice de coûts $C$ du graphe orienté valué $G'_2$ d'ordre $4$ ayant les arcs suivants : $(1, 2)$ de coût $1$, $(1, 3)$ de coût $-1$, $(3, 2)$ de coût $5$, $(3, 4)$ de coût $-2$, et $(4, 2)$ de coût $0$. Quelle valeur place-t-on dans les autres cases ?",
+          "hint": "Attention, l'arc $(4, 2)$ a un coût réel égal à $0$ ! On ne peut donc pas utiliser $0$ pour coder l'absence d'arc.",
+          "answer": "On place $+\\infty$ dans les cases sans arc (car $0$ est déjà utilisé comme coût réel pour $(4, 2)$) :\n$$\nC = \\begin{pmatrix}\n+\\infty & 1 & -1 & +\\infty \\\\\n+\\infty & +\\infty & +\\infty & +\\infty \\\\\n+\\infty & 5 & +\\infty & -2 \\\\\n+\\infty & 0 & +\\infty & +\\infty\n\\end{pmatrix}\n$$",
+          "error_explanation": "Mettre $0$ pour l'absence d'arc rendrait impossible la distinction entre une absence de liaison (ex: $(2, 1)$) et l'arc réel $(4, 2)$ de coût $0$."
+        },
+        {
+          "id": "q_2_3",
+          "concept_id": "c_2_1",
+          "difficulty": "difficile",
+          "question": "Comment adapte-t-on la matrice d'adjacence pour représenter un multigraphe (ou un $p$-graphe) et comment lit-on le demi-degré extérieur $d^{\\circ+}(x)$ d'un sommet $x$ directement sur cette matrice ?",
+          "hint": "Les booléens ne suffisent plus lorsqu'il y a plusieurs liaisons entre deux mêmes sommets.",
+          "answer": "La matrice de booléens est remplacée par une **matrice d'entiers** où chaque case $M[x, y]$ contient le nombre entier d'arcs (ou d'arêtes) allant de $x$ vers $y$ ($0$ s'il n'y en a aucun). Le demi-degré extérieur $d^{\\circ+}(x)$ s'obtient alors en faisant la **somme des entiers de la ligne $x$** : $d^{\\circ+}(x) = \\sum_{y=1}^{n} M[x, y]$.",
+          "error_explanation": "Compter simplement le nombre de cases non nulles de la ligne $x$ au lieu d'en faire la somme sous-estimerait $d^{\\circ+}(x)$ en présence d'arcs multiples."
+        },
+        {
+          "id": "q_2_4",
+          "concept_id": "c_2_2",
+          "difficulty": "facile",
+          "question": "Quelle est la différence structurelle entre les maillons des listes d'adjacence lorsque la liste des sommets est **statique** (tableau) versus **dynamique** (liste chaînée) ?",
+          "hint": "Pensez à la manière dont on accède à un sommet dans un tableau par rapport à une liste chaînée.",
+          "answer": "- Lorsque la liste des sommets est **statique** (tableau indexé), chaque maillon de la liste d'adjacence stocke simplement le **numéro entier** du sommet adjacent.\n- Lorsque la liste des sommets est **dynamique**, chaque maillon de la liste d'adjacence contient un **pointeur** vers le maillon représentant le sommet adjacent dans la liste des sommets.",
+          "error_explanation": "Stocker uniquement un numéro entier lorsque la liste des sommets est dynamique obligerait à reparcourir toute la liste des sommets en $O(n)$ à chaque fois que l'on suit un voisin."
+        },
+        {
+          "id": "q_2_5",
+          "concept_id": "c_2_2",
+          "difficulty": "moyen",
+          "question": "Soit le graphe non orienté $G_1$ avec $S = \\{1, 2, 3, 4\\}$ et $A = \\{\\{1,2\\}, \\{1,3\\}, \\{2,3\\}, \\{2,4\\}, \\{3,4\\}\\}$. Écrivez sa représentation par listes d'adjacence (avec duplication standard des arêtes) et vérifiez la somme des longueurs des listes.",
+          "hint": "Chaque arête $\\{x, y\\}$ apparaît à la fois chez $x$ et chez $y$.",
+          "answer": "Listes d'adjacence de $G_1$ :\n- `1 : {2, 3}`\n- `2 : {1, 3, 4}`\n- `3 : {1, 2, 4}`\n- `4 : {2, 3}`\nLa somme des longueurs des listes est $2 + 3 + 3 + 2 = 10 = 2 \\times |A|$ (puisqu'il y a $m = 5$ arêtes).",
+          "error_explanation": "N'inscrire chaque arête que dans un seul sens (ex: seulement chez le plus petit sommet) empêcherait de retrouver tous les voisins d'un sommet $x$ en parcourant uniquement sa liste d'adjacence."
+        },
+        {
+          "id": "q_2_6",
+          "concept_id": "c_2_2",
+          "difficulty": "difficile",
+          "question": "Dans un graphe orienté représenté uniquement par les listes de successeurs (avec tableau statique de sommets), quelle est la complexité pour trouver tous les **prédécesseurs** d'un sommet $x$, et quelle modification structurelle permet d'optimiser cette opération ?",
+          "hint": "Pour savoir qui pointe vers $x$, il faut inspecter les listes de successeurs de tous les autres sommets.",
+          "answer": "Sans structure complémentaire, trouver les prédécesseurs de $x$ nécessite un parcours complet de toutes les listes d'adjacence du graphe, soit une complexité de $\\Theta(n + m)$.\nLa solution consiste à stocker en chaque sommet **deux listes** : la liste de ses successeurs ET la liste de ses **prédécesseurs** (ce qui ramène le parcours des prédécesseurs à $\\Theta(d^{\\circ-}(x))$ pour un coût mémoire toujours en $\\Theta(n + m)$).",
+          "error_explanation": "Penser que l'on peut trouver les prédécesseurs en $\\Theta(d^{\\circ-}(x))$ avec une simple liste de successeurs, alors que les arcs ne sont chaînés que dans le sens sortant."
+        },
+        {
+          "id": "q_2_7",
+          "concept_id": "c_2_3",
+          "difficulty": "facile",
+          "question": "Donnez la complexité spatiale (place mémoire) d'une matrice d'adjacence et celle des listes d'adjacence pour un graphe d'ordre $n$ possédant $m$ liaisons.",
+          "hint": "L'une ne dépend que de $n$, l'autre dépend de $n$ et $m$.",
+          "answer": "- Matrice d'adjacence : $\\Theta(n^2)$ (indépendante du nombre de liaisons $m$).\n- Listes d'adjacence : $\\Theta(n + m)$.",
+          "error_explanation": "Écrire $\\Theta(n \\times m)$ pour les listes d'adjacence : chaque sommet apparaît une fois dans le tableau principal ($n$) et chaque liaison apparaît une (orienté) ou deux (non orienté) fois au total ($O(m)$), d'où la somme $\\Theta(n + m)$."
+        },
+        {
+          "id": "q_2_8",
+          "concept_id": "c_2_3",
+          "difficulty": "moyen",
+          "question": "Comparez les complexités temporelles au pire entre matrice d'adjacence et listes d'adjacence (avec sommets en tableau statique) pour : (1) tester si l'arc $(x, y)$ existe, et (2) parcourir tous les successeurs d'un sommet $x$.",
+          "hint": "En matrice, on accède directement à une case, mais on doit balayer toute la ligne $x$ pour voir tous ses successeurs.",
+          "answer": "1. **Existence de l'arc $(x, y)$** :\n   - Matrice d'adjacence : $\\Theta(1)$ (accès direct à `M[x, y]`).\n   - Listes d'adjacence : $O(d^{\\circ+}(x))$ (recherche linéaire dans la liste des successeurs de $x$, soit $O(n)$ au pire).\n2. **Parcours des successeurs de $x$** :\n   - Matrice d'adjacence : $\\Theta(n)$ (parcours obligatoire de toute la ligne $x$).\n   - Listes d'adjacence : $\\Theta(d^{\\circ+}(x))$ (on ne visite que les voisins réels).",
+          "error_explanation": "Inverser les deux lignes du tableau comparatif : la matrice gagne sur le test ponctuel d'un arc ($\\Theta(1)$), mais les listes gagnent sur l'énumération des successeurs ($\\Theta(d^{\\circ+}(x))$ contre $\\Theta(n)$)."
+        },
+        {
+          "id": "q_2_9",
+          "concept_id": "c_2_3",
+          "difficulty": "difficile",
+          "question": "Vous devez implémenter un graphe routier de $n = 100\\,000$ intersections où chaque intersection est reliée en moyenne à $3$ ou $4$ rues ($m \\approx 200\\,000$). Quelle implémentation choisissez-vous et pourquoi (chiffrez l'impact mémoire et le temps d'un parcours complet) ?",
+          "hint": "Comparez $n^2$ et $n + m$ pour $n = 10^5$.",
+          "answer": "Ce graphe est **très peu dense** ($m \\ll n^2$). Il faut impérativement choisir les **listes d'adjacence** :\n- **Mémoire** : une matrice d'adjacence exigerait $n^2 = 10^{10}$ cases (environ $10$ Go pour des booléens de $1$ octet), alors que les listes d'adjacence n'occupent que $n + 2m \\approx 5 \\times 10^5$ éléments (quelques mégaoctets).\n- **Temps de parcours complet** : $\\Theta(n + m) \\approx 3 \\times 10^5$ opérations avec les listes, contre $\\Theta(n^2) = 10^{10}$ opérations avec la matrice.",
+          "error_explanation": "Choisir la matrice d'adjacence sous prétexte que l'accès en $O(1)$ est plus rapide : sur un grand graphe creux, l'allocation $\\Theta(n^2)$ est rédhibitoire."
+        }
+      ]
+    },
+    {
+      "id": "chap_3",
+      "title": "Parcours de graphes (Profondeur et Largeur)",
+      "concepts": [
+        {
+          "id": "c_3_1",
+          "title": "Principes généraux des parcours, marquage et forêt couvrante",
+          "summary": "Parcourir un graphe consiste à explorer ses sommets en suivant ses liaisons. Contrairement aux arbres généraux, un graphe n'a pas de racine unique, peut être non connexe et peut contenir des cycles ou circuits. Il faut donc : (1) utiliser un **vecteur de booléens $M$** pour marquer les sommets déjà visités et éviter les boucles infinies, et (2) encadrer le parcours par une procédure d'appel globale (`appel_parcours`) qui relance le parcours depuis chaque sommet encore non marqué afin de garantir un **parcours complet**.",
+          "key_points": [
+            "Marquage : vecteur de booléens $M$ initialisé à `faux` pour tous les sommets de $1$ à $N$.",
+            "Algorithme d'appel générique `appel_parcours(G)` : identique pour le parcours en profondeur et le parcours en largeur.",
+            "Forêt couvrante : chaque sommet sur lequel `parcours` est lancé depuis `appel_parcours` est la racine d'un arbre ; les liaisons empruntées sont appelées **arcs couvrants** (même en non orienté).",
+            "Non-unicité : il existe autant de forêts couvrantes que d'ordres possibles de parcours des sommets et de leurs successeurs.",
+            "Complexité d'un parcours complet : $O(n^2)$ avec matrice d'adjacence, $O(\\max(n, m))$ (soit $O(n + m)$) avec listes d'adjacence."
+          ],
+          "exam_traps": [
+            "Lancer uniquement `parcours(G, 1, M)` sans la boucle englobante `appel_parcours` : si le graphe n'est pas connexe (ou pas fortement connexe en orienté), certains sommets ne seront jamais visités.",
+            "Oublier de marquer le sommet de départ `M[x] <- vrai` dès le début du parcours, provoquant une boucle infinie dès le premier cycle rencontré."
+          ]
+        },
+        {
+          "id": "c_3_2",
+          "title": "Parcours en profondeur (DFS) et ordres préfixe / suffixe",
+          "summary": "Le **parcours en profondeur** (DFS) consiste, depuis un sommet $x$, à suivre un chemin le plus loin possible avant de revenir en arrière (backtracking) pour explorer les branches ignorées. Implémenté récursivement (`parcours_profondeur(G, x, M)`), il marque $x$ (`M[x] <- vrai`), puis appelle récursivement la procédure sur chaque successeur $y$ non encore marqué. On distingue deux instants clés pour chaque sommet $x$ : la **première rencontre** (ordre **préfixe**, avant la boucle sur les successeurs) et la **dernière rencontre** (ordre **suffixe**, après la boucle).",
+          "key_points": [
+            "Stratégie : exploration au plus loin le long d'une branche, puis retour arrière (pile d'appels récursifs).",
+            "Ordre **préfixe** : traitement effectué à l'entrée dans `parcours_profondeur(G, x, M)` (première rencontre de $x$).",
+            "Ordre **suffixe** : traitement effectué à la sortie de `parcours_profondeur(G, x, M)` une fois tous les successeurs de $x$ explorés (dernière rencontre de $x$).",
+            "Condition de descente récursive : `si non M[y] alors parcours_profondeur(G, y, M)`."
+          ],
+          "exam_traps": [
+            "Confondre l'ordre préfixe (ordre de découverte des sommets) et l'ordre suffixe (ordre de fin d'exploration des sous-arbres, fondamental pour le tri topologique ou Kosaraju).",
+            "Marquer `M[y] <- vrai` dans la boucle appelante *avant* l'appel récursif tout en remettant `M[x] <- vrai` au début : bien que redondant, la structure canonique du cours marque `M[x] <- vrai` en tête de la procédure récursive."
+          ]
+        },
+        {
+          "id": "c_3_3",
+          "title": "Classification des arcs et arêtes lors d'un parcours en profondeur",
+          "summary": "Lors d'un parcours en profondeur, chaque liaison $(x, y)$ du graphe peut être classifiée par rapport à la forêt couvrante générée. Dans un **graphe orienté**, il existe quatre catégories d'arcs : **couvrant**, **avant**, **arrière (retour)** et **croisé**. Dans un **graphe non orienté**, du fait de la symétrie des arêtes, il n'existe que deux catégories : les **arcs (arêtes) couvrants** et les **arcs (arêtes) arrière**.",
+          "key_points": [
+            "Arc **couvrant** : arc $(x, y)$ effectivement emprunté lors du parcours ($x$ est le père direct de $y$ dans la forêt couvrante).",
+            "Arc **avant** : $y$ est un descendant (non direct) de $x$ dans la forêt couvrante associée.",
+            "Arc **arrière (retour)** : $y$ est un ascendant de $x$ dans la forêt couvrante associée (ou $y = x$ pour une boucle) ; prouve l'existence d'un circuit.",
+            "Arc **croisé** : $x$ et $y$ n'ont aucune relation d'ascendance dans la forêt couvrante associée (relie deux branches indépendantes ou deux arbres distincts).",
+            "Cas non orienté : toute arête non couvrante est nécessairement une **arête arrière** (jamais d'arête avant ni croisée)."
+          ],
+          "exam_traps": [
+            "Classer une arête d'un graphe non orienté comme « arête avant » ou « arête croisée » : en non orienté, si $y$ est déjà visité lorsque l'on examine l'arête $\\{x, y\\}$, $y$ est obligatoirement un ascendant de $x$ dans l'arbre DFS (car sinon $x$ aurait déjà été découvert depuis $y$), donc c'est toujours une arête arrière.",
+            "Oublier qu'une boucle $(x, x)$ est un arc arrière (car $x$ est considéré ascendant de lui-même / déjà actif dans la pile d'appels)."
+          ]
+        },
+        {
+          "id": "c_3_4",
+          "title": "Parcours en largeur (BFS)",
+          "summary": "Le **parcours en largeur** (BFS) explore le graphe par niveaux successifs : d'abord le sommet de départ $x$ (distance $0$), puis tous ses voisins à distance $1$, puis ceux à distance $2$, et ainsi de suite. Il s'implémente de manière itérative à l'aide d'une **file (FIFO)** `f` et d'un vecteur de marquage booléen `M`. Pour garantir que chaque sommet n'est enfilé qu'une seule fois, il est crucial de marquer `M[y] <- vrai` **au moment précis où on l'enfile**.",
+          "key_points": [
+            "Structure de données auxiliaire : une file FIFO (`filevide`, `enfiler`, `premier`, `defiler`, `estvide`).",
+            "Exploration par couches de distance croissante (en nombre d'arcs/arêtes) depuis le sommet source.",
+            "Règle d'or du marquage : marquer `M[y] <- vrai` immédiatement lors de l'enfilement (`enfiler(y, f)`), et non au moment du défilement.",
+            "Complexité identique au DFS : $O(n^2)$ en matrice d'adjacence et $O(\\max(n, m))$ en listes d'adjacence."
+          ],
+          "exam_traps": [
+            "Marquer `M[x] <- vrai` au moment où l'on défile `x` au lieu de marquer `M[y] <- vrai` lors de l'enfilement : un même sommet $y$ voisin de plusieurs sommets d'un même niveau serait alors enfilé plusieurs fois.",
+            "Oublier d'appeler `defiler(f)` après avoir lu la tête de file `x <- premier(f)`, ce qui crée une boucle infinie."
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_3_1",
+          "concept_id": "c_3_1",
+          "difficulty": "facile",
+          "question": "Pourquoi un algorithme de parcours de graphe nécessite-t-il à la fois un vecteur de booléens $M$ et une procédure englobante `appel_parcours(G)`, contrairement au parcours d'un arbre ?",
+          "hint": "Comparez les propriétés structurelles d'un arbre (racine unique, connexité, absence de cycle) avec celles d'un graphe quelconque.",
+          "answer": "1. **Le vecteur de booléens $M$** est indispensable pour mémoriser les sommets déjà visités et éviter de tourner en boucle infinie en présence de cycles ou de circuits.\n2. **La procédure `appel_parcours(G)`** est nécessaire car un graphe n'a pas de racine désignée et peut être non connexe (ou non fortement connexe) : lancer un parcours depuis un unique sommet ne garantit pas d'atteindre tous les sommets. Il faut donc relancer le parcours sur tout sommet $s$ tel que `non M[s]`.",
+          "error_explanation": "Ne citer qu'une seule des deux raisons (par exemple uniquement les cycles) oublie le problème de la non-connexité."
+        },
+        {
+          "id": "q_3_2",
+          "concept_id": "c_3_1",
+          "difficulty": "moyen",
+          "question": "Qu'est-ce que la **forêt couvrante** associée à un parcours complet d'un graphe $G$, quelles sont les racines de ses arbres et cette forêt est-elle unique pour un graphe donné ?",
+          "hint": "Observez quels sommets déclenchent un nouvel appel dans `appel_parcours` et quelles liaisons sont retenues.",
+          "answer": "La forêt couvrante est le graphe partiel sans cycle constitué de tous les sommets de $G$ et uniquement des **arcs couvrants** (les liaisons empruntées pour découvrir un sommet non encore marqué).\nLes **racines** des arbres de cette forêt sont les sommets sur lesquels le parcours a été directement lancé depuis `appel_parcours`.\nCette forêt **n'est pas unique** : elle dépend du type de parcours (DFS ou BFS), de l'ordre de numérotation des sommets et de l'ordre dans lequel les successeurs de chaque sommet sont parcourus.",
+          "error_explanation": "Croire que la forêt couvrante d'un graphe est unique ou que tous les arcs du graphe en font partie."
+        },
+        {
+          "id": "q_3_3",
+          "concept_id": "c_3_1",
+          "difficulty": "difficile",
+          "question": "Démontrez pourquoi la complexité temporelle d'un parcours complet (`appel_parcours`) est en $O(\\max(n, m))$ avec des listes d'adjacence, alors qu'elle est en $O(n^2)$ avec une matrice d'adjacence.",
+          "hint": "Comptez combien de fois chaque sommet et chaque liaison (ou case de matrice) sont examinés au total sur l'ensemble de l'exécution.",
+          "answer": "Grâce au marquage booléen $M$, la procédure de visite n'est exécutée **qu'une seule fois** pour chacun des $n$ sommets :\n- **Avec listes d'adjacence** : pour chaque sommet $x$, on parcourt uniquement sa liste de successeurs de longueur $d^{\\circ+}(x)$. Le coût total est proportionnel à $n + \\sum_{x=1}^n d^{\\circ+}(x) = n + m$ (ou $n + 2m$ en non orienté), soit $O(\\max(n, m))$.\n- **Avec matrice d'adjacence** : pour chacun des $n$ sommets, identifier ses successeurs impose de balayer toute sa ligne de longueur $n$, d'où un coût de $n \\times n = O(n^2)$ même si $m = 0$.",
+          "error_explanation": "Penser que les deux boucles imbriquées (boucle de `appel_parcours` + parcours des voisins) donnent une complexité de $O(n \\times m)$ : comme chaque sommet n'est visité qu'une fois grâce à $M$, les coûts des parcours de voisins s'additionnent au lieu de se multiplier."
+        },
+        {
+          "id": "q_3_4",
+          "concept_id": "c_3_2",
+          "difficulty": "facile",
+          "question": "Dans la procédure récursive `parcours_profondeur(G, x, M)`, à quel moment se situe l'ordre **préfixe** et à quel moment se situe l'ordre **suffixe** ?",
+          "hint": "Repérez la position relative à la boucle `pour i <- 1 jusqu'à d°+(x, G)`.",
+          "answer": "- L'ordre **préfixe** correspond à la **première rencontre** de $x$, c'est-à-dire au tout début de `parcours_profondeur(G, x, M)` (juste après `M[x] <- vrai`, avant d'explorer ses successeurs).\n- L'ordre **suffixe** correspond à la **dernière rencontre** de $x$, c'est-à-dire à la toute fin de `parcours_profondeur(G, x, M)`, une fois que tous ses successeurs (et leurs descendants) ont été intégralement explorés.",
+          "error_explanation": "Inverser préfixe et suffixe, ou penser que l'ordre suffixe intervient à chaque retour d'un seul successeur plutôt qu'à la fin complète de la boucle sur tous les successeurs de $x$."
+        },
+        {
+          "id": "q_3_5",
+          "concept_id": "c_3_2",
+          "difficulty": "moyen",
+          "question": "Soit le graphe orienté $G$ avec $S = \\{1, 2, 3, 4\\}$ et les listes de successeurs ordonnées : `1: [2, 3]`, `2: [4]`, `3: [4]`, `4: []`. Donnez l'ordre **préfixe** et l'ordre **suffixe** des sommets lors d'un `appel_parcours` en profondeur.",
+          "hint": "Suivez la pile d'appels récursifs depuis $1$, puis $2$, puis $4$ avant de remonter vers $3$.",
+          "answer": "- Appel sur $1$ (préfixe : **1**) $\\to$ appel sur $2$ (préfixe : **2**) $\\to$ appel sur $4$ (préfixe : **4**).\n- $4$ n'a pas de successeur $\\to$ fin de $4$ (suffixe : **4**).\n- Retour en $2$, plus de successeur $\\to$ fin de $2$ (suffixe : **2**).\n- Retour en $1$, successeur suivant $3$ non marqué $\\to$ appel sur $3$ (préfixe : **3**).\n- Successeur de $3$ est $4$, déjà marqué $\\to$ fin de $3$ (suffixe : **3**).\n- Fin de $1$ (suffixe : **1**).\n**Ordre préfixe** : `1, 2, 4, 3`.\n**Ordre suffixe** : `4, 2, 3, 1`.",
+          "error_explanation": "Visiter $4$ une seconde fois depuis $3$ (en oubliant que `M[4]` est déjà `vrai`), ou placer `1` avant `3` dans l'ordre suffixe."
+        },
+        {
+          "id": "q_3_6",
+          "concept_id": "c_3_2",
+          "difficulty": "difficile",
+          "question": "Si l'on remplace la récursivité du parcours en profondeur par une version itérative utilisant une **pile** explicite, quelle précaution doit-on prendre pour obtenir exactement le même ordre de visite que la version récursive lorsque les successeurs d'un sommet sont donnés dans l'ordre $y_1, y_2, \\dots, y_k$ ?",
+          "hint": "Une pile est une structure LIFO (Last In, First Out) : le dernier élément empilé sera le premier dépilé.",
+          "answer": "Comme une pile est LIFO (dernier entré, premier sorti), pour que le premier successeur $y_1$ soit exploré en premier (comme dans la boucle `pour i <- 1 à k` de la récursion), il faut empiler les successeurs de $x$ **dans l'ordre inverse** : de $y_k$ jusqu'à $y_1$.",
+          "error_explanation": "Empiler les successeurs de $1$ à $k$ fait dépiler $y_k$ en premier, ce qui produit un autre parcours en profondeur valide mais pas le même arbre couvrant que l'algorithme récursif standard."
+        },
+        {
+          "id": "q_3_7",
+          "concept_id": "c_3_3",
+          "difficulty": "facile",
+          "question": "Citez les quatre types d'arcs possibles lors d'un parcours en profondeur d'un graphe orienté et définissez brièvement chacun d'eux par rapport à la forêt couvrante.",
+          "hint": "Pensez aux relations familiales (père, descendant, ascendant, aucun lien) dans la forêt couvrante.",
+          "answer": "1. **Arc couvrant** : arc $(x, y)$ emprunté lors du parcours ($x$ est le père de $y$).\n2. **Arc avant** : $y$ est un descendant (non direct) de $x$ dans la forêt couvrante.\n3. **Arc arrière (retour)** : $y$ est un ascendant de $x$ dans la forêt couvrante (ou $x = y$).\n4. **Arc croisé** : $x$ et $y$ n'ont aucune relation d'ascendance dans la forêt couvrante.",
+          "error_explanation": "Confondre arc avant ($x$ ancêtre de $y$) et arc arrière ($y$ ancêtre de $x$)."
+        },
+        {
+          "id": "q_3_8",
+          "concept_id": "c_3_3",
+          "difficulty": "moyen",
+          "question": "Reprenons le graphe orienté de la question précédente (`1: [2, 3]`, `2: [4]`, `3: [4]`, `4: []`) parcouru en profondeur depuis $1$. Classifiez chacun des $4$ arcs du graphe : $(1, 2)$, $(2, 4)$, $(1, 3)$ et $(3, 4)$.",
+          "hint": "Tracez d'abord l'arbre couvrant obtenu : $1$ est père de $2$ et $3$, et $2$ est père de $4$.",
+          "answer": "L'arbre couvrant a pour racine $1$, avec pour enfants $2$ et $3$, et $4$ comme enfant de $2$ :\n- $(1, 2)$ : **arc couvrant** ($1$ est père de $2$).\n- $(2, 4)$ : **arc couvrant** ($2$ est père de $4$).\n- $(1, 3)$ : **arc couvrant** ($1$ est père de $3$).\n- $(3, 4)$ : **arc croisé** (dans l'arbre couvrant, $3$ et $4$ sont dans deux branches différentes et n'ont aucune relation d'ascendance).",
+          "error_explanation": "Classer $(3, 4)$ comme un arc avant : $4$ n'est pas un descendant de $3$ dans la forêt couvrante, c'est un descendant de $2$ (un frère de $3$)."
+        },
+        {
+          "id": "q_3_9",
+          "concept_id": "c_3_3",
+          "difficulty": "difficile",
+          "question": "Pourquoi un parcours en profondeur d'un **graphe non orienté** ne peut-il jamais produire d'arête avant ni d'arête croisée ?",
+          "hint": "Supposons par l'absurde qu'une arête $\\{x, y\\}$ relie deux sommets sans relation d'ascendance (arête croisée) et regardez lequel de $x$ ou $y$ a été visité en premier.",
+          "answer": "Dans un graphe non orienté, chaque arête $\\{x, y\\}$ est symétrique. Supposons que lors de l'exploration de $x$, le voisin $y$ soit déjà marqué ($M[y] = \\text{vrai}$) et que $\\{x, y\\}$ ne soit pas l'arête vers le père de $x$. Si $y$ avait déjà terminé son exploration (cas d'un arc croisé), alors au moment où $y$ était exploré, il aurait examiné son voisin $x$ et emprunté l'arête $\\{y, x\\}$, faisant de $x$ un descendant de $y$ ! Par conséquent, $y$ est forcément encore en cours d'exploration (sur la pile d'appels) et est donc un **ascendant** de $x$ : toute arête non couvrante est obligatoirement une **arête arrière**.",
+          "error_explanation": "Oublier la symétrie des arêtes en non orienté : ce qui serait un arc croisé ou avant en orienté est forcément découvert plus tôt dans l'autre sens en non orienté."
+        },
+        {
+          "id": "q_3_10",
+          "concept_id": "c_3_4",
+          "difficulty": "facile",
+          "question": "Quelle structure de données utilise le parcours en largeur (BFS) et dans quel ordre explore-t-il les sommets d'un graphe par rapport au sommet de départ $s$ ?",
+          "hint": "Contrairement au DFS qui utilise une pile (LIFO), le BFS traite les sommets par ordre d'arrivée.",
+          "answer": "Le parcours en largeur utilise une **file (FIFO : First In, First Out)**. Il explore le graphe **par niveaux** (couches successives) : d'abord $s$ (distance $0$), puis tous les sommets à distance $1$ de $s$, puis tous ceux à distance $2$, et ainsi de suite.",
+          "error_explanation": "Confondre pile (DFS) et file (BFS)."
+        },
+        {
+          "id": "q_3_11",
+          "concept_id": "c_3_4",
+          "difficulty": "moyen",
+          "question": "Soit le graphe orienté $G$ avec $S = \\{1, 2, 3, 4, 5\\}$ et les successeurs : `1: [2, 3]`, `2: [4, 5]`, `3: [5]`, `4: []`, `5: []`. Donnez l'ordre de défilement des sommets lors d'un parcours en largeur depuis le sommet $1$.",
+          "hint": "Suivez l'évolution de la file à chaque étape : enfilez les voisins non marqués en les marquant immédiatement.",
+          "answer": "- Init : `M[1] = vrai`, file = `[1]`.\n- Défile **1** : voisins $2, 3$ non marqués $\\to$ `M[2]=vrai, M[3]=vrai`, file = `[2, 3]`.\n- Défile **2** : voisins $4, 5$ non marqués $\\to$ `M[4]=vrai, M[5]=vrai`, file = `[3, 4, 5]`.\n- Défile **3** : voisin $5$ déjà marqué $\\to$ file = `[4, 5]`.\n- Défile **4**, puis défile **5**.\n**Ordre de parcours en largeur** : `1, 2, 3, 4, 5`.",
+          "error_explanation": "Donner l'ordre DFS (`1, 2, 4, 5, 3`) au lieu de l'ordre par niveaux du BFS (`1, 2, 3, 4, 5`)."
+        },
+        {
+          "id": "q_3_12",
+          "concept_id": "c_3_4",
+          "difficulty": "difficile",
+          "question": "Dans l'algorithme `parcours_largeur`, que se passe-t-il si l'on déplace l'instruction `M[y] <- vrai` au moment où l'on défile le sommet (juste après `x <- premier(f)`) au lieu de marquer `y` au moment de son enfilement ?",
+          "hint": "Regardez ce qui arrive au sommet $5$ dans le graphe `1: [2, 3]`, `2: [5]`, `3: [5]` si `M[5]` reste `faux` tant que $5$ est dans la file.",
+          "answer": "L'algorithme reste terminant, mais **un même sommet peut être enfilé plusieurs fois** ! En effet, si deux sommets $u$ et $v$ du niveau $k$ pointent vers un même sommet $y$ du niveau $k+1$, $y$ est encore non marqué lorsque $u$ est traité, puis toujours non marqué lorsque $v$ est traité. Le sommet $y$ sera donc inséré en double (voire jusqu'à $d^{\\circ-}(y)$ fois) dans la file, dégradant les performances et faussant les traitements effectués à l'enfilement.",
+          "error_explanation": "Croire que déplacer `M[y] <- vrai` au défilement est équivalent ou provoque une boucle infinie : cela ne boucle pas à l'infini mais crée des doublons redondants dans la file."
+        }
+      ]
+    },
+    {
+      "id": "chap_4",
+      "title": "Connexité et composantes connexes (Cas statique et évolutif)",
+      "concepts": [
+        {
+          "id": "c_4_1",
+          "title": "Composantes connexes et test de connexité par parcours (cas statique)",
+          "summary": "Dans un graphe non orienté statique, chaque arbre de la forêt couvrante issue d'un parcours complet (profondeur ou largeur) correspond exactement à une **composante connexe**. En remplaçant le vecteur de booléens $M$ par un vecteur d'entiers `cc` (initialisé à $0$) et en incrémentant un compteur `nocc` à chaque nouvel appel dans `composantes(G, cc)`, chaque sommet reçoit le numéro de sa composante connexe.",
+          "key_points": [
+            "Vecteur `cc` d'entiers : `cc[x]` stocke le numéro (de $1$ à `nocc`) de la composante connexe du sommet $x$.",
+            "Complexité de `composantes(G, cc)` : identique à un parcours complet, soit $O(\\max(n, m))$ en listes d'adjacence et $O(n^2)$ en matrice.",
+            "Test de connexité rapide : inutile de calculer toutes les composantes ; il suffit de lancer **un seul parcours** depuis un sommet quelconque (ex: sommet $1$) et de vérifier à la fin si tous les sommets ont été marqués.",
+            "Requête ultérieure : une fois `cc` calculé, savoir si deux sommets $x$ et $y$ sont reliés par une chaîne se fait en $\\Theta(1)$ en testant `cc[x] == cc[y]`."
+          ],
+          "exam_traps": [
+            "Lancer tout l'algorithme `composantes` (qui parcourt tous les sommets de $1$ à $N$ dans la boucle externe) alors que l'énoncé demande uniquement de tester si le graphe est connexe : un seul parcours depuis le sommet $1$ suffit (s'il reste un sommet non marqué, le graphe n'est pas connexe).",
+            "Appliquer cet algorithme tel quel à un graphe **orienté** pour trouver ses composantes fortement connexes : dans un graphe orienté, un simple DFS/BFS ne donne pas les composantes fortement connexes (il faudrait Kosaraju ou Tarjan)."
+          ]
+        },
+        {
+          "id": "c_4_2",
+          "title": "Fermeture transitive et algorithme de Warshall (cas statique)",
+          "summary": "La **fermeture transitive** d'un graphe $G = \\langle S, A \\rangle$ est le graphe $G^* = \\langle S, A^* \\rangle$ possédant une liaison de $x$ vers $y$ si et seulement s'il existe une chaîne (ou un chemin en orienté) de $x$ à $y$ dans $G$. L'**algorithme de Warshall** calcule la matrice d'adjacence booléenne $C$ de $G^*$ par programmation dynamique en trois boucles imbriquées de complexité $\\Theta(n^3)$.",
+          "key_points": [
+            "Propriétés : un graphe non orienté $G$ est connexe $\\iff$ sa fermeture transitive $G^*$ est un **graphe complet** ; $x$ et $y$ sont dans la même composante $\\iff \\{x, y\\} \\in A^*$.",
+            "Invariant de Warshall : à la fin de l'itération $i$, $C[x, y]$ est vrai ssi il existe un chemin/chaîne de $x$ à $y$ n'empruntant comme sommets intermédiaires que des sommets numérotés $\\le i$.",
+            "Relation de récurrence : $C[x, y] \\leftarrow C[x, y] \\text{ ou } (C[x, i] \\text{ et } C[i, y])$.",
+            "Complexité : $\\Theta(n^3)$ en temps (plus coûteux qu'un parcours en $O(\\max(n, m))$ ou $O(n^2)$). Fonctionne aussi bien pour les graphes orientés que non orientés."
+          ],
+          "exam_traps": [
+            "Inverser l'ordre des boucles de Warshall en mettant `i` à l'intérieur (`pour x ... pour y ... pour i ...`) : l'indice pivot `i` DOIT impérativement être la **boucle la plus externe**, sinon l'invariant de programmation dynamique est faux.",
+            "Oublier que Warshall coûte $\\Theta(n^3)$ et le proposer comme méthode optimale pour tester la connexité d'un graphe statique alors qu'un parcours coûte $O(\\max(n, m))$."
+          ]
+        },
+        {
+          "id": "c_4_3",
+          "title": "Cas évolutif : structure Trouver-Réunir (Union-Find)",
+          "summary": "Lorsque les arêtes $x - y$ d'un graphe non orienté d'ordre $n$ sont ajoutées dynamiquement au fil du temps, les composantes connexes forment des **classes d'équivalence** pour la relation « il existe une chaîne entre $x$ et $y$ ». On les représente par une **forêt d'arbres** (un arbre par composante, dont la racine est le représentant) codée en mémoire par un simple vecteur de pères `p` de taille $N$, où $p[x] = -1$ si $x$ est une racine et $p[x]$ désigne le père de $x$ sinon.",
+          "key_points": [
+            "Initialisation : pour $n$ sommets isolés, $p[x] = -1$ pour tout $x \\in [1..N]$ ($n$ arbres de taille $1$).",
+            "Fonction `trouver(x, p)` : remonte de père en père (`tant que p[x] <> -1 faire x <- p[x]`) et retourne la racine représentante de la composante de $x$.",
+            "Procédure `reunir(x, y, p)` : calcule `rx = trouver(x, p)` et `ry = trouver(y, p)` ; si `rx <> ry`, fusionne les deux composantes en accrochant une racine à l'autre (`p[ry] <- rx`).",
+            "Coût au pire sans optimisation : $O(h)$ où $h$ est la hauteur de l'arbre, soit $O(n)$ si l'arbre dégénère en filiforme."
+          ],
+          "exam_traps": [
+            "Dans `reunir(x, y, p)`, accrocher directement $y$ à $x$ (`p[y] <- x`) au lieu d'accrocher la racine `ry` à la racine `rx` (`p[ry] <- rx`), ce qui casserait l'arbre de $y$ en détachant $y$ de ses anciens ancêtres !",
+            "Oublier de vérifier `si rx <> ry` avant de modifier `p[ry] <- rx` : si $x$ et $y$ sont déjà dans la même composante (`rx == ry`), écrire `p[rx] <- rx` créerait une boucle infinie dans `trouver` !"
+          ]
+        },
+        {
+          "id": "c_4_4",
+          "title": "Optimisations de Trouver-Réunir : Union pondérée et Compression des chemins",
+          "summary": "Pour éviter la dégénérescence des arbres en $O(n)$ dans Trouver-Réunir, on combine deux optimisations majeures qui font tendre la hauteur des arbres vers $2$ : l'**union pondérée** (accrocher l'arbre contenant le moins d'éléments sous la racine de celui contenant le plus d'éléments) et la **compression des chemins** (lors d'un appel à `trouver(x, p)`, rattacher directement à la racine tous les sommets rencontrés sur le chemin de $x$ vers la racine).",
+          "key_points": [
+            "Union pondérée (par taille) : chaque racine $r_i$ stocke l'opposé de la taille de son arbre : $p[r_i] = -n_i$ (initialement $-1$).",
+            "Condition d'arrêt de `trouver` avec union pondérée : `tant que p[x] > 0 faire` (ou `p[x] >= 0` selon l'indexation $0$ ou $1$), car toute valeur négative identifie une racine.",
+            "Fusion pondérée : on rattache la racine du plus petit arbre sous celle du plus grand et on met à jour la taille en sommant les deux valeurs négatives ($p[r_{grand}] \\leftarrow p[rx] + p[ry]$).",
+            "Compression des chemins : après `trouver(x, p)`, tous les sommets traversés entre $x$ et $rx$ deviennent enfants directs de $rx$ (profondeur $1$), rendant les recherches suivantes quasi immédiates."
+          ],
+          "exam_traps": [
+            "Se tromper dans le sens de l'inégalité avec les tailles négatives : si $p[rx] = -5$ (arbre de taille $5$) et $p[ry] = -2$ (arbre de taille $2$), l'arbre le plus grand est $rx$ (car $-5 < -2$), donc on fait `p[rx] <- p[rx] + p[ry]` ($-7$) et `p[ry] <- rx`.",
+            "Conserver la condition d'arrêt `tant que p[x] <> -1` dans `trouver` après avoir activé l'union pondérée : dès qu'un arbre a une taille $\\ge 2$, sa racine vaut $-2, -3, \\dots$ et `p[x] <> -1` provoquerait un accès hors tableau !"
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "q_4_1",
+          "concept_id": "c_4_1",
+          "difficulty": "facile",
+          "question": "Comment modifie-t-on un algorithme de parcours classique (profondeur ou largeur) pour déterminer toutes les composantes connexes d'un graphe non orienté statique ?",
+          "hint": "Remplacez le tableau booléen `M` par un tableau d'entiers `cc` et comptez les arborescences.",
+          "answer": "On remplace le vecteur de booléens $M$ par un vecteur d'entiers `cc` initialisé à $0$ pour tous les sommets, et on utilise un compteur `nocc` initialisé à $0$. Dans l'algorithme d'appel `composantes`, chaque fois qu'on rencontre un sommet $s$ tel que `cc[s] == 0`, on incrémente `nocc <- nocc + 1` et on lance le parcours depuis $s$ en marquant chaque sommet visité par `cc[x] <- nocc`. À la fin, `nocc` donne le nombre de composantes connexes et `cc[x]` donne le numéro de composante de chaque sommet.",
+          "error_explanation": "Incrémenter `nocc` à l'intérieur de la procédure récursive au lieu de l'incrémenter uniquement dans la boucle externe `composantes` : cela attribuerait un numéro différent à chaque sommet !"
+        },
+        {
+          "id": "q_4_2",
+          "concept_id": "c_4_1",
+          "difficulty": "moyen",
+          "question": "Quel est le moyen le plus rapide en temps pour vérifier uniquement si un graphe non orienté $G$ d'ordre $N$ est connexe ?",
+          "hint": "A-t-on besoin d'exécuter la boucle externe de `composantes` sur tous les sommets ?",
+          "answer": "Il suffit de lancer **un seul parcours** (profondeur ou largeur) à partir d'un sommet quelconque (par exemple le sommet $1$) avec un vecteur booléen $M$, puis de vérifier à la fin de cet unique parcours si tous les sommets ont été marqués (`M[s] == vrai` pour tout $s \\in [1..N]$). Si oui, le graphe est connexe ; sinon, il ne l'est pas.",
+          "error_explanation": "Calculer toute la matrice de fermeture transitive par Warshall ($\\Theta(n^3)$) ou exécuter plusieurs parcours alors qu'un seul parcours en $O(\\max(n, m))$ suffit."
+        },
+        {
+          "id": "q_4_3",
+          "concept_id": "c_4_1",
+          "difficulty": "difficile",
+          "question": "Soit un graphe non orienté à $6$ sommets possédant les arêtes $\\{1, 3\\}, \\{3, 5\\}, \\{2, 4\\}$. Tracez le contenu du vecteur `cc` et la valeur retournée par `composantes(G, cc)` en utilisant un parcours en profondeur avec voisins triés par ordre croissant.",
+          "hint": "Parcourez les sommets $s$ de $1$ à $6$ dans l'ordre : chaque sommet avec `cc[s] == 0` démarre une nouvelle composante.",
+          "answer": "- $s = 1$ (`cc[1] == 0`) $\\to$ `nocc = 1`, DFS visite $1, 3, 5$ $\\implies cc[1]=1, cc[3]=1, cc[5]=1$.\n- $s = 2$ (`cc[2] == 0`) $\\to$ `nocc = 2`, DFS visite $2, 4$ $\\implies cc[2]=2, cc[4]=2$.\n- $s = 3, 4, 5$ sont déjà marqués (`cc[s] != 0`).\n- $s = 6$ (`cc[6] == 0`) $\\to$ `nocc = 3`, DFS visite $6$ $\\implies cc[6]=3$.\n**Résultat** : `cc = [1, 2, 1, 2, 1, 3]` et la fonction retourne `3`.",
+          "error_explanation": "Oublier le sommet isolé $6$ (qui constitue pourtant une composante connexe à lui tout seul) et répondre `2` composantes connexes."
+        },
+        {
+          "id": "q_4_4",
+          "concept_id": "c_4_2",
+          "difficulty": "facile",
+          "question": "Définissez la **fermeture transitive** $G^* = \\langle S, A^* \\rangle$ d'un graphe $G = \\langle S, A \\rangle$ et indiquez comment elle permet de savoir si $G$ (non orienté) est connexe.",
+          "hint": "Chaque liaison dans $G^*$ résume l'existence d'une chaîne dans $G$.",
+          "answer": "La fermeture transitive $G^* = \\langle S, A^* \\rangle$ possède les mêmes sommets $S$, et une liaison entre $x$ et $y$ dans $A^*$ si et seulement s'il existe une chaîne (ou un chemin) entre $x$ et $y$ dans $G$.\nUn graphe non orienté $G$ est **connexe** si et seulement si sa fermeture transitive $G^*$ est un **graphe complet**.",
+          "error_explanation": "Confondre fermeture transitive et graphe complémentaire."
+        },
+        {
+          "id": "q_4_5",
+          "concept_id": "c_4_2",
+          "difficulty": "moyen",
+          "question": "Écrivez l'algorithme de Warshall et expliquez la signification exacte de la case `C[x, y]` à la fin de l'itération `i` de la boucle externe.",
+          "hint": "L'indice `i` représente le numéro maximal des sommets intermédiaires autorisés sur le chemin.",
+          "answer": "Algorithme de Warshall :\n```text\nC <- Matrice d'adjacence de G\npour i <- 1 jusqu'à N faire\n  pour x <- 1 jusqu'à N faire\n    pour y <- 1 jusqu'à N faire\n      C[x, y] <- C[x, y] ou (C[x, i] et C[i, y])\n    fin pour\n  fin pour\nfin pour\n```\n**Invariant** : à la fin de l'itération `i`, `C[x, y]` vaut `vrai` si et seulement s'il existe une chaîne (ou un chemin) de $x$ à $y$ dont tous les sommets intermédiaires ont un numéro inférieur ou égal à `i`.",
+          "error_explanation": "Oublier la condition « passant par des sommets intermédiaires inférieurs ou égaux à $i$ » dans l'explication de l'invariant."
+        },
+        {
+          "id": "q_4_6",
+          "concept_id": "c_4_2",
+          "difficulty": "difficile",
+          "question": "Pourquoi la complexité de l'algorithme de Warshall est-elle de $\\Theta(n^3)$ et dans quel cas (graphe orienté ou non orienté) reste-t-il applicable ?",
+          "hint": "Regardez les trois boucles imbriquées de $1$ à $N$ et l'asymétrie éventuelle de $C[x, i]$ et $C[i, y]$.",
+          "answer": "L'algorithme comporte trois boucles `pour` imbriquées allant chacune de $1$ à $N$, avec une opération booléenne élémentaire en $\\Theta(1)$ au cœur, ce qui donne une complexité exacte de $\\Theta(n^3)$.\nIl reste tout à fait applicable aux **graphes orientés** : la formule `C[x, i] et C[i, y]` respecte l'orientation des chemins ($x \\hookrightarrow i$ puis $i \\hookrightarrow y$), de sorte que `C[x, y]` indique à la fin s'il existe un chemin orienté de $x$ vers $y$.",
+          "error_explanation": "Croire que Warshall ne fonctionne que sur les graphes non orientés : bien que présenté dans le chapitre sur la connexité, le cours précise explicitement qu'il fonctionne pour les graphes orientés."
+        },
+        {
+          "id": "q_4_7",
+          "concept_id": "c_4_3",
+          "difficulty": "facile",
+          "question": "Dans la structure **Trouver-Réunir** (cas évolutif), comment les composantes connexes sont-elles modélisées en mémoire à l'aide du vecteur de pères `p` ?",
+          "hint": "Chaque composante est un arbre dont la racine sert de représentant.",
+          "answer": "Les composantes connexes sont modélisées par une **forêt d'arbres** (un arbre par composante, dont la racine est le représentant unique de la composante). Cette forêt est codée par un vecteur d'entiers `p` de taille $N$ tel que :\n- si $x$ est la racine de son arbre, `p[x] = -1` ;\n- sinon, `p[x]` contient le numéro du père de $x$ dans l'arbre.",
+          "error_explanation": "Penser que `p[x]` stocke directement la racine de la composante à chaque instant : `p[x]` ne stocke que le **père immédiat** de $x$, ce qui oblige `trouver(x, p)` à remonter jusqu'à la racine."
+        },
+        {
+          "id": "q_4_8",
+          "concept_id": "c_4_3",
+          "difficulty": "moyen",
+          "question": "Soit un graphe de $5$ sommets initialisé avec `p = [-1, -1, -1, -1, -1]` (indexé de $1$ à $5$). On exécute successivement `reunir(1, 2, p)`, `reunir(3, 4, p)`, `reunir(2, 4, p)` en utilisant la règle de base `p[ry] = rx`. Donnez l'état final du vecteur `p`.",
+          "hint": "À chaque appel `reunir(x, y, p)`, trouvez d'abord les racines `rx` et `ry`, puis accrochez `ry` sous `rx`.",
+          "answer": "- `reunir(1, 2, p)` : `rx = 1, ry = 2` $\\implies$ `p[2] = 1`. `p = [-1, 1, -1, -1, -1]`.\n- `reunir(3, 4, p)` : `rx = 3, ry = 4` $\\implies$ `p[4] = 3`. `p = [-1, 1, -1, 3, -1]`.\n- `reunir(2, 4, p)` : `rx = trouver(2, p) = 1`, `ry = trouver(4, p) = 3` $\\implies$ `p[3] = 1`.\n**État final** : `p = [-1, 1, 1, 3, -1]`.",
+          "error_explanation": "Écrire `p[4] = 2` lors du troisième appel au lieu de relier les racines (`p[3] = 1`)."
+        },
+        {
+          "id": "q_4_9",
+          "concept_id": "c_4_3",
+          "difficulty": "difficile",
+          "question": "Que se passe-t-il si l'on appelle `reunir(2, 4, p)` sur le vecteur `p = [-1, 1, 1, 3, -1]` si le programmeur a oublié le test `si rx <> ry alors` devant `p[ry] = rx` ?",
+          "hint": "Calculez `rx` et `ry` pour $x = 2$ et $y = 4$ dans ce vecteur `p`, puis simulez un appel ultérieur à `trouver(2, p)`.",
+          "answer": "Dans `p = [-1, 1, 1, 3, -1]`, `rx = trouver(2, p) = 1` et `ry = trouver(4, p) = 1`. Sans le test `si rx <> ry`, l'instruction `p[ry] = rx` exécute `p[1] = 1` ! La racine $1$ devient son propre père (la valeur $-1$ est écrasée par $1$). Tout appel ultérieur à `trouver` sur un sommet de cette composante entrera alors dans une **boucle infinie** (`tant que p[x] <> -1`).",
+          "error_explanation": "Considérer que le test `si rx <> ry` n'est qu'une optimisation mineure alors qu'il est indispensable à la correction et à la terminaison de l'algorithme."
+        },
+        {
+          "id": "q_4_10",
+          "concept_id": "c_4_4",
+          "difficulty": "facile",
+          "question": "Quelles sont les deux optimisations de la structure Trouver-Réunir et vers quelle hauteur d'arbre font-elles tendre la forêt lorsqu'elles sont combinées ?",
+          "hint": "L'une agit lors de `reunir` sur la taille des arbres, l'autre agit lors de `trouver` sur le chemin parcouru.",
+          "answer": "Les deux optimisations sont :\n1. **L'union pondérée** (accrocher l'arbre de plus petite taille sous la racine de l'arbre de plus grande taille).\n2. **La compression des chemins** (accrocher directement à la racine tous les sommets situés sur le chemin entre $x$ et sa racine lors de `trouver`).\nCombinées, ces deux améliorations font tendre la hauteur des arbres vers **$2$**.",
+          "error_explanation": "Inverser la règle de l'union pondérée (accrocher le grand arbre sous le petit), ce qui augmente systématiquement la hauteur au lieu de la stabiliser."
+        },
+        {
+          "id": "q_4_11",
+          "concept_id": "c_4_4",
+          "difficulty": "moyen",
+          "question": "Comment code-t-on la taille de chaque arbre dans le vecteur `p` lors de l'**union pondérée** sans utiliser de tableau supplémentaire, et comment met-on à jour `p` lors de la fusion des racines `rx` et `ry` ?",
+          "hint": "Utilisez des entiers négatifs pour distinguer les racines (et leur taille) des indices positifs des pères.",
+          "answer": "Pour chaque racine $r_i$ d'un arbre de taille $n_i$, on stocke $p[r_i] = -n_i$ (initialement $-1$ pour chaque sommet isolé). Lors de la fusion de `rx` et `ry` (avec `rx != ry`) :\n- Si `p[rx] <= p[ry]` (donc $n_x \\ge n_y$, car les valeurs sont négatives), `rx` reste racine : `p[rx] <- p[rx] + p[ry]` et `p[ry] <- rx`.\n- Sinon ($n_y > n_x$), `ry` devient racine : `p[ry] <- p[rx] + p[ry]` et `p[rx] <- ry`.",
+          "error_explanation": "Oublier de sommer les tailles (`p[rx] <- p[rx] + p[ry]`) avant d'écraser `p[ry] <- rx`, ce qui ferait perdre la taille de l'arbre absorbé."
+        },
+        {
+          "id": "q_4_12",
+          "concept_id": "c_4_4",
+          "difficulty": "difficile",
+          "question": "Soit le vecteur de pères (avec union pondérée, indexé de $1$ à $6$) : `p = [-4, 1, 2, 3, -2, 5]`. On appelle `trouver(4, p)` avec **compression des chemins**, puis `reunir(4, 6, p)` avec **union pondérée**. Donnez l'état final exact du vecteur `p`.",
+          "hint": "Suivez d'abord le chemin de $4$ vers sa racine $1$ pour rattacher tous les nœuds intermédiaires à $1$, puis fusionnez les deux composantes selon leurs tailles négatives.",
+          "answer": "1. **Appel `trouver(4, p)` avec compression des chemins** :\n   - Chemin parcouru : $4 \\to 3 \\to 2 \\to 1$ (racine $1$, car `p[1] = -4 < 0`).\n   - Compression : on raccorde $4$, $3$ et $2$ directement à $1$ : `p[4] = 1`, `p[3] = 1`, `p[2] = 1`.\n   - Après `trouver` : `p = [-4, 1, 1, 1, -2, 5]`.\n2. **Appel `reunir(4, 6, p)` avec union pondérée** :\n   - `rx = trouver(4, p) = 1` (taille $4$, `p[1] = -4`), `ry = trouver(6, p) = 5` (taille $2$, `p[5] = -2`).\n   - L'arbre de racine $5$ (taille $2$) est plus petit que celui de racine $1$ (taille $4$), donc $5$ est rattaché sous $1$ : `p[1] = -4 + (-2) = -6` et `p[5] = 1`.\n**État final** : `p = [-6, 1, 1, 1, 1, 5]`.",
+          "error_explanation": "Oublier de compresser le nœud $3$ en plus de $4$ (tous les sommets sur le chemin jusqu'à la racine doivent avoir leur père mis à jour à $1$), ou rattacher $1$ sous $5$."
+        }
+      ]
+    }
+  ]
+}
